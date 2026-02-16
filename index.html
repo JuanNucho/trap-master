@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SHSAT Trap Master Simulator</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#1f4e79,#0d2c4a);
+    color: white;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 30px;
+}
+
+#gameContainer {
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    color: #333;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 20px;
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.4);
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+.choiceBtn {
+    background: #e6f2ff;
+}
+
+.correct {
+    background: #4CAF50 !important;
+    color: white;
+}
+
+.incorrect {
+    background: #d9534f !important;
+    color: white;
+}
+
+#stats {
+    margin-top: 20px;
+}
+
+#feedback {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+#timer {
+    font-size: 18px;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎯 SHSAT Trap Master Simulator</h1>
+<p>Eliminate. Think. Control.</p>
+
+<div id="gameContainer">
+    <div id="stats">
+        Score: <span id="score">0</span> |
+        Streak: <span id="streak">0</span>
+    </div>
+
+    <div id="timer">Time Left: <span id="time">30</span>s</div>
+
+    <div class="card">
+        <div id="question"></div>
+        <div id="choices"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <button onclick="nextQuestion()">Next Question</button>
+</div>
+
+<script>
+
+const questions = [
+{
+    type: "Extreme Language",
+    question: "The author believes school uniforms will completely solve all behavior problems.",
+    choices: [
+        "Yes, completely solve all problems",
+        "Uniforms may reduce some behavior issues",
+        "Uniforms always eliminate conflict",
+        "Uniforms never help students"
+    ],
+    answer: 1,
+    explanation: "Watch extreme words like 'completely', 'always', and 'never'."
+},
+{
+    type: "Half-True",
+    question: "Why did the character leave home?",
+    choices: [
+        "He was angry",
+        "He felt misunderstood",
+        "He was angry and misunderstood",
+        "He wanted adventure"
+    ],
+    answer: 2,
+    explanation: "Half-true answers leave out part of the reason."
+},
+{
+    type: "Added Info",
+    question: "5 notebooks cost $10. Juan buys 10 notebooks and a pencil for $2. How much for notebooks?",
+    choices: [
+        "$22",
+        "$20",
+        "$12",
+        "$10"
+    ],
+    answer: 1,
+    explanation: "Ignore extra information not asked."
+},
+{
+    type: "Math Trap",
+    question: "3(4 + 2) = ?",
+    choices: [
+        "12",
+        "6",
+        "18",
+        "14"
+    ],
+    answer: 2,
+    explanation: "Parentheses first."
+}
+];
+
+let score = 0;
+let streak = 0;
+let current = 0;
+let timeLeft = 30;
+let timer;
+
+function startTimer() {
+    timeLeft = 30;
+    document.getElementById("time").innerText = timeLeft;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            streak = 0;
+            document.getElementById("streak").innerText = streak;
+            document.getElementById("feedback").innerText = "⏱ Time’s up! Reset your focus.";
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    clearInterval(timer);
+    startTimer();
+
+    let q = questions[current];
+
+    document.getElementById("question").innerHTML =
+        "<strong>Trap Type:</strong> " + q.type + "<br><br>" + q.question;
+
+    let choicesHTML = "";
+    q.choices.forEach((choice, index) => {
+        choicesHTML += `<button class="choiceBtn" onclick="checkAnswer(${index})">${choice}</button>`;
+    });
+
+    document.getElementById("choices").innerHTML = choicesHTML;
+    document.getElementById("feedback").innerText = "";
+}
+
+function checkAnswer(index) {
+    clearInterval(timer);
+
+    let q = questions[current];
+    let buttons = document.querySelectorAll(".choiceBtn");
+
+    if (index === q.answer) {
+        buttons[index].classList.add("correct");
+        score += 10;
+        streak++;
+        document.getElementById("feedback").innerText = "✅ Correct! " + q.explanation;
+    } else {
+        buttons[index].classList.add("incorrect");
+        buttons[q.answer].classList.add("correct");
+        streak = 0;
+        document.getElementById("feedback").innerText = "❌ Watch the trap. " + q.explanation;
+    }
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("streak").innerText = streak;
+}
+
+function nextQuestion() {
+    current = (current + 1) % questions.length;
+    loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
